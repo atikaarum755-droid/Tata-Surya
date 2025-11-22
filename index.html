@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lintasan Tata Surya — Materi Fisika</title>
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --text:#111827;
+      --accent:#0ea5a4;
+    }
+    [data-theme="dark"]{ --bg:#0b1220; --card:#091325; --text:#e6eef8; --accent:#7dd3fc }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;background:var(--bg);color:var(--text);line-height:1.5}
+    header{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:1rem 1.25rem;background:linear-gradient(90deg, rgba(14,165,164,0.08), rgba(14,165,164,0.02));}
+    header h1{margin:0;font-size:1.1rem}
+    main{display:grid;grid-template-columns:320px 1fr;gap:1rem;padding:1rem}
+    nav{background:var(--card);padding:1rem;border-radius:12px;height:calc(100vh - 140px);overflow:auto;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+    article{padding:1rem;background:transparent}
+    section.card{background:var(--card);padding:1rem;border-radius:12px;margin-bottom:1rem;box-shadow:0 6px 18px rgba(2,6,23,0.04)}
+    .toggle{display:inline-flex;align-items:center;gap:.5rem}
+    .btn{padding:.45rem .7rem;border-radius:8px;border:0;cursor:pointer;background:var(--accent);color:#fff}
+    .small{font-size:.9rem;color:rgba(0,0,0,.6)}
+    pre{background:#0b1220;color:#fff;padding:.75rem;border-radius:8px;overflow:auto}
+    /* canvas container */
+    #sim-wrap{display:flex;gap:1rem;align-items:flex-start}
+    #spaceCanvas{background:linear-gradient(180deg,#030416 0%, #021224 100%);border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,.4)}
+    .controls{display:flex;flex-direction:column;gap:.5rem}
+    label{font-size:.9rem}
+    input[type=range]{width:200px}
+    table{width:100%;border-collapse:collapse}
+    td,th{padding:.4rem;border-bottom:1px solid rgba(0,0,0,.06)}
+    @media(max-width:900px){main{grid-template-columns:1fr;}
+      nav{height:auto}
+      #spaceCanvas{width:100%;}
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <header>
+    <h1>Lintasan Tata Surya — Materi Fisika</h1>
+    <div style="display:flex;gap:1rem;align-items:center">
+      <div class="toggle">
+        <label for="theme">Mode</label>
+        <select id="theme">
+          <option value="light">Terang</option>
+          <option value="dark">Gelap</option>
+        </select>
+      </div>
+      <button class="btn" id="resetBtn">Reset Animasi</button>
+    </div>
+  </header>
+  <main>
+    <nav>
+      <div class="card">
+        <h3>Daftar Isi</h3>
+        <ol>
+          <li><a href="#intro">Pengantar / Apersepsi</a></li>
+          <li><a href="#def">Pengertian</a></li>
+          <li><a href="#formulas">Rumus Penting</a></li>
+          <li><a href="#examples">Contoh Soal</a></li>
+          <li><a href="#animation">Animasi & Simulasi</a></li>
+          <li><a href="#references">Referensi Singkat</a></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Kontrol Simulasi</h3>
+        <div class="controls">
+          <label>Skala jarak: <span id="scaleVal">1</span>x</label>
+          <input type="range" id="scale" min="0.2" max="3" step="0.1" value="1">
+          <label>Kecepatan waktu: <span id="timeVal">1</span>x</label>
+          <input type="range" id="timeScale" min="0.2" max="8" step="0.1" value="1">
+          <label><input type="checkbox" id="showOrbits" checked> Tampilkan lintasan</label>
+          <label><input type="checkbox" id="labels" checked> Tampilkan label</label>
+        </div>
+      </div>
+      <div class="card small">
+        <strong>Catatan singkat:</strong>
+        <p>Simulasi ini menggunakan model orbit sederhana (lingkaran/ellipse terparameterisasi) untuk membantu visualisasi hukum Kepler dan rumus dasar gerak orbital. Untuk perhitungan akurat diperlukan solusi numerik N-badan.</p>
+      </div>
+    </nav>
+    <article>
+      <section id="intro" class="card">
+        <h2>Pengantar / Apersepsi</h2>
+        <p>Materi ini membahas lintasan benda-benda langit di sekitar Matahari (tata surya) — bagaimana orbit terbentuk, rumus dasar yang digunakan untuk menghitung kecepatan dan periode orbit, serta contoh soal yang menerapkan hukum Kepler dan hukum gravitasi Newton. Sebagai apersepsi, pikirkan bagaimana Bulan selalu berada di orbitnya — mengapa ia tidak jatuh ke Bumi atau terbang menjauh?</p>
+      </section>
+
+      <section id="def" class="card">
+        <h2>Pengertian</h2>
+        <p><strong>Lintasan (orbit)</strong> adalah jalur yang ditempuh oleh sebuah objek ketika bergerak di bawah pengaruh gaya gravitasi suatu benda pusat (mis. Matahari). Orbit dapat berbentuk lingkaran atau elips (Kepler). Dalam tata surya, planet bergerak mengelilingi Matahari mengikuti lintasan yang hampir elips dengan Matahari di salah satu fokusnya.</p>
+      </section>
+
+      <section id="formulas" class="card">
+        <h2>Rumus Penting</h2>
+        <ul>
+          <li><strong>Hukum Gravitasi Newton:</strong> F = G * (m1 * m2) / r<sup>2</sup></li>
+          <li><strong>Kecepatan orbit melingkar (v):</strong>
+            <div style="margin-left:0.6rem">v = √(GM / r)</div>
+          </li>
+          <li><strong>Energi mekanik spesifik untuk orbit elips:</strong>
+            <div style="margin-left:0.6rem">ε = - GM / (2a)  (a = semi-major axis)</div>
+          </li>
+          <li><strong>Persamaan kecepatan umum (vis-viva):</strong>
+            <div style="margin-left:0.6rem">v = √(GM (2/r - 1/a))</div>
+          </li>
+          <li><strong>Periode orbit (Hukum Kepler III):</strong>
+            <div style="margin-left:0.6rem">T = 2π √(a<sup>3</sup> / GM)</div>
+          </li>
+        </ul>
+        <p>Catatan: G = 6.67430×10<sup>-11</sup> m<sup>3</sup>kg<sup>-1</sup>s<sup>-2</sup>, M adalah massa Matahari ≈ 1.9885×10<sup>30</sup> kg. Untuk tujuan visualisasi simulasi, konstanta dapat diskalakan agar animasi terlihat baik di layar.</p>
+      </section>
+
+      <section id="examples" class="card">
+        <h2>Contoh Soal</h2>
+        <h4>Soal 1 — Kecepatan orbit Bumi (melingkar aproksimasi)</h4>
+        <p>Misalkan jarak rata-rata Bumi ke Matahari r = 1 AU = 1.496×10<sup>11</sup> m. Hitung kecepatan orbit melingkar Bumi.</p>
+        <p><strong>Penyelesaian:</strong></p>
+        <p>Gunakan v = √(GM / r). Dengan G=6.6743×10<sup>-11</sup>, M=1.9885×10<sup>30</sup> kg:</p>
+        <pre>v = sqrt(6.6743e-11 * 1.9885e30 / 1.496e11) ≈ 29,780 m/s ≈ 29.8 km/s</pre>
+
+        <h4>Soal 2 — Periode orbit satelit</h4>
+        <p>Sebuah satelit mengorbit Bumi pada ketinggian h=300 km (anggap orbit melingkar). Hitung periode orbit (gunakan R_earth=6.371e6 m, M_earth=5.972e24 kg).</p>
+        <p><strong>Penyelesaian singkat:</strong></p>
+        <pre>a = R_earth + h = 6.371e6 + 3e5 = 6.671e6 m
+T = 2*pi*sqrt(a^3/(G*M_earth)) ≈ 5550 s ≈ 92.5 menit</pre>
+
+        <p>Soal-soal ini dapat dikembangkan menjadi tugas PR: hitung kecepatan pada titik perihelion dan aphelion menggunakan rumus vis-viva untuk orbit elips.</p>
+      </section>
+
+      <section id="animation" class="card">
+        <h2>Animasi & Simulasi</h2>
+        <p>Di bawah ini terdapat simulasi interaktif sederhana yang menggambarkan beberapa planet mengorbit Matahari. Anda dapat mengubah skala jarak dan kecepatan waktu.</p>
+        <div id="sim-wrap">
+          <canvas id="spaceCanvas" width="900" height="520"></canvas>
+          <div style="flex:1;min-width:200px">
+            <h4>Parameter Planet (dalam AU sebagai jarak semi-major)</h4>
+            <table>
+              <thead><tr><th>Nama</th><th>a (AU)</th><th>e</th></tr></thead>
+              <tbody id="planetTable"></tbody>
+            </table>
+            <p class="small">Tip: klik nama planet di tabel untuk toggle visibilitas.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="references" class="card">
+        <h2>Referensi Singkat</h2>
+        <ul>
+          <li>H. Goldstein, C. Poole, J. Safko — Classical Mechanics (konsep dasar orbital)</li>
+          <li>Griffiths, D. — Introduction to Electrodynamics (untuk pengantar gaya)</li>
+          <li>NASA Solar System Dynamics — dokumentasi hukum Kepler dan data orbit (direkomendasikan untuk bahan lanjut)</li>
+        </ul>
+      </section>
+
+    </article>
+  </main>
+
+  <script>
+    // --- Helper constants ---
+    const AU = 1.496e11; // m
+    const G = 6.67430e-11;
+    const M_sun = 1.9885e30;
+
+    // Planet sample data (a in AU, e eccentricity, color)
+    const planets = [
+      {name:'Merkurius', a:0.387, e:0.205, color:'#c0c0c0', size:3},
+      {name:'Venus', a:0.723, e:0.0067, color:'#f4c27a', size:5},
+      {name:'Bumi', a:1.000, e:0.0167, color:'#61a0ff', size:6},
+      {name:'Mars', a:1.524, e:0.0934, color:'#ff6b6b', size:5},
+      {name:'Jupiter', a:5.203, e:0.0489, color:'#d9b091', size:10},
+      {name:'Saturnus', a:9.537, e:0.0542, color:'#f2e1a9', size:9}
+    ];
+
+    // Build table
+    const planetTable = document.getElementById('planetTable');
+    planets.forEach((p, i)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td style="cursor:pointer;color:${p.color};">${p.name}</td><td>${p.a}</td><td>${p.e}</td>`;
+      tr.addEventListener('click',()=>{p.hidden = !p.hidden; tr.style.opacity = p.hidden?0.4:1});
+      planetTable.appendChild(tr);
+      p.hidden = false;
+    });
+
+    // Canvas & animation
+    const canvas = document.getElementById('spaceCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const cx = W/2, cy = H/2;
+
+    let time = 0; // seconds in simulated time
+    let running = true;
+
+    // user controls
+    const scaleInput = document.getElementById('scale');
+    const scaleVal = document.getElementById('scaleVal');
+    const timeScale = document.getElementById('timeScale');
+    const timeVal = document.getElementById('timeVal');
+    const showOrbits = document.getElementById('showOrbits');
+    const labels = document.getElementById('labels');
+
+    scaleInput.addEventListener('input', ()=>{scaleVal.textContent = scaleInput.value});
+    timeScale.addEventListener('input', ()=>{timeVal.textContent = timeScale.value});
+
+    document.getElementById('resetBtn').addEventListener('click', ()=>{time=0});
+    document.getElementById('theme').addEventListener('change',(e)=>{document.body.setAttribute('data-theme', e.target.value)});
+
+    // Precompute orbital periods using Kepler's 3rd law (in seconds)
+    planets.forEach(p=>{
+      const a_m = p.a * AU;
+      p.period = 2*Math.PI * Math.sqrt(Math.pow(a_m,3)/(G*M_sun));
+      // mean motion
+      p.n = 2*Math.PI / p.period;
+      // initial mean anomaly
+      p.M0 = Math.random()*2*Math.PI;
+    });
+
+    function draw(){
+      // clear
+      ctx.clearRect(0,0,W,H);
+      // star
+      ctx.save();
+      ctx.translate(cx,cy);
+      // draw sun
+      ctx.beginPath(); ctx.arc(0,0,14,0,Math.PI*2); ctx.fillStyle = '#ffdd55'; ctx.fill();
+      ctx.restore();
+
+      const pixelPerAU = 60 * parseFloat(scaleInput.value); // scale
+
+      // draw orbits
+      planets.forEach(p=>{
+        if(p.hidden) return;
+        if(showOrbits.checked){
+          ctx.beginPath();
+          const rx = p.a * pixelPerAU; // approximate circular radius for visualization
+          ctx.ellipse(cx, cy, rx, rx*(1-p.e), 0, 0, Math.PI*2);
+          ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1; ctx.stroke();
+        }
+      });
+
+      // draw planets
+      planets.forEach(p=>{
+        if(p.hidden) return;
+        // parametric circle with slight eccentricity: use elliptical param with mean motion approx
+        const t = time * p.n + p.M0; // angle
+        const a = p.a * pixelPerAU;
+        const b = a*(1 - p.e);
+        const x = cx + a*Math.cos(t);
+        const y = cy + b*Math.sin(t);
+        // draw
+        ctx.beginPath(); ctx.arc(x,y,p.size,0,Math.PI*2); ctx.fillStyle = p.color; ctx.fill();
+        if(labels.checked){ ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.font='12px sans-serif'; ctx.fillText(p.name, x+8, y+4); }
+      });
+
+      // HUD info
+      ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font='13px sans-serif';
+      ctx.fillText('Waktu simulasi: ' + formatTime(time), 10, 20);
+      ctx.fillText('Skala: ' + pixelPerAU.toFixed(1) + ' px/AU', 10, 36);
+
+      if(running) requestAnimationFrame(loop);
+    }
+
+    function formatTime(t){
+      const days = Math.floor(t/86400);
+      const years = (t/31557600).toFixed(3);
+      return `${days} hari (~${years} tahun)`;
+    }
+
+    let last = performance.now();
+    function loop(now){
+      const dtReal = (now - last)/1000; last = now;
+      const simStep = dtReal * parseFloat(timeScale.value) * 86400; // each second of real time = X simulated days
+      time += simStep;
+      draw();
+    }
+
+    // start
+    last = performance.now();
+    requestAnimationFrame(loop);
+
+    // responsive canvas scaling
+    function fitCanvas(){
+      const w = Math.min(window.innerWidth-380, 900);
+      if(w>300){ canvas.width = w; }
+    }
+    window.addEventListener('resize', ()=>{fitCanvas();}); fitCanvas();
+
+    // allow clicking planets to show instantaneous orbital speed (approx using circular v = sqrt(GM/r))
+    canvas.addEventListener('click',(ev)=>{
+      const rect = canvas.getBoundingClientRect();
+      const mx = ev.clientX - rect.left; const my = ev.clientY - rect.top;
+      planets.forEach(p=>{
+        if(p.hidden) return;
+        const pixelPerAU = 60 * parseFloat(scaleInput.value);
+        const a = p.a * pixelPerAU;
+        const b = a*(1 - p.e);
+        const t = time * p.n + p.M0;
+        const x = cx + a*Math.cos(t);
+        const y = cy + b*Math.sin(t);
+        const d = Math.hypot(mx-x, my-y);
+        if(d < 12){
+          // compute approximate r in meters
+          const r_m = p.a * AU; // approximation
+          const v = Math.sqrt(G*M_sun / r_m);
+          alert(p.name + " — kecepatan orbit aproks. " + (v/1000).toFixed(2) + " km/s\nPeriode: " + (p.period/86400).toFixed(1) + " hari");
+        }
+      });
+    });
+
+  </script>
+</body>
+</html>
